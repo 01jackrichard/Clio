@@ -1,151 +1,17 @@
-"use client";
+'use client';
 
-import { useState, useRef, useEffect, useMemo, useId } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { cn } from "@/lib/utils";
-
-// ── Utilities ────────────────────────────────────────────────────────────────
-
-function detectUnsupportedBrowser(): boolean {
-  if (typeof navigator === "undefined") return false;
-  const ua = navigator.userAgent.toLowerCase();
-  const isSafari =
-    ua.includes("safari") &&
-    !ua.includes("chrome") &&
-    !ua.includes("chromium") &&
-    !ua.includes("android") &&
-    !ua.includes("firefox");
-  return isSafari || ua.includes("crios");
-}
-
-function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-  useEffect(() => {
-    const handler = setTimeout(() => setDebouncedValue(value), delay);
-    return () => clearTimeout(handler);
-  }, [value, delay]);
-  return debouncedValue;
-}
-
-// ── Animation variants ───────────────────────────────────────────────────────
-
-const buttonMotionVariants = {
-  step1: { x: 0, width: 148 },
-  step2: { x: 0, width: 290 },
-};
-
-const iconMotionVariants = {
-  hidden: { x: -50, opacity: 0 },
-  visible: { x: 16, opacity: 1 },
-};
-
-const getResultVariants = (index: number, unsupported: boolean) => ({
-  initial: { y: 0, scale: 0.3, filter: unsupported ? "none" : "blur(10px)" },
-  animate: { y: (index + 1) * 48, scale: 1, filter: "blur(0px)" },
-  exit: { y: unsupported ? 0 : -4, scale: 0.8 },
-});
-
-const getResultTransition = (index: number) => ({
-  duration: 0.75,
-  delay: index * 0.12,
-  type: "spring" as const,
-  bounce: 0.35,
-  filter: { ease: "easeInOut" },
-});
-
-// ── Private sub-components ───────────────────────────────────────────────────
-
-function SearchSvgIcon({ isUnsupported }: { isUnsupported: boolean }) {
-  return (
-    <motion.svg
-      initial={{ opacity: 0, scale: 0.8, x: -4, filter: isUnsupported ? "none" : "blur(5px)" }}
-      animate={{ opacity: 1, scale: 1, x: 0, filter: "blur(0px)" }}
-      exit={{ opacity: 0, scale: 0.8, x: -4, filter: isUnsupported ? "none" : "blur(5px)" }}
-      transition={{ delay: 0.1, duration: 1, type: "spring", bounce: 0.15 }}
-      width="15"
-      height="15"
-      viewBox="0 0 15 15"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M10 6.5C10 8.433 8.433 10 6.5 10C4.567 10 3 8.433 3 6.5C3 4.567 4.567 3 6.5 3C8.433 3 10 4.567 10 6.5ZM9.30884 10.0159C8.53901 10.6318 7.56251 11 6.5 11C4.01472 11 2 8.98528 2 6.5C2 4.01472 4.01472 2 6.5 2C8.98528 2 11 4.01472 11 6.5C11 7.56251 10.6318 8.53901 10.0159 9.30884L12.8536 12.1464C13.0488 12.3417 13.0488 12.6583 12.8536 12.8536C12.6583 13.0488 12.3417 13.0488 12.1464 12.8536L9.30884 10.0159Z"
-        fillRule="evenodd"
-        clipRule="evenodd"
-        fill="currentColor"
-      />
-    </motion.svg>
-  );
-}
-
-function LoadingSvgIcon() {
-  const lines: [number, number, number, number][] = [
-    [128, 32, 128, 64],
-    [195.88, 60.12, 173.25, 82.75],
-    [224, 128, 192, 128],
-    [195.88, 195.88, 173.25, 173.25],
-    [128, 224, 128, 192],
-    [60.12, 195.88, 82.75, 173.25],
-    [32, 128, 64, 128],
-    [60.12, 60.12, 82.75, 82.75],
-  ];
-  return (
-    <svg
-      className="gooey-search-loading"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 256 256"
-      aria-label="Loading"
-      role="status"
-      style={{ width: 18, height: 18 }}
-    >
-      <rect width="256" height="256" fill="none" />
-      {lines.map(([x1, y1, x2, y2], i) => (
-        <line
-          key={i}
-          x1={x1} y1={y1} x2={x2} y2={y2}
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={16}
-        />
-      ))}
-    </svg>
-  );
-}
-
-function InfoSvgIcon({ index }: { index: number }) {
-  return (
-    <motion.svg
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ delay: index * 0.12 + 0.3 }}
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 15 15"
-      fill="none"
-      aria-hidden="true"
-      style={{ width: 15, height: 15, position: "relative", top: 1, flexShrink: 0 }}
-    >
-      <path
-        d="M7.49991 0.876892C3.84222 0.876892 0.877075 3.84204 0.877075 7.49972C0.877075 11.1574 3.84222 14.1226 7.49991 14.1226C11.1576 14.1226 14.1227 11.1574 14.1227 7.49972C14.1227 3.84204 11.1576 0.876892 7.49991 0.876892ZM1.82707 7.49972C1.82707 4.36671 4.36689 1.82689 7.49991 1.82689C10.6329 1.82689 13.1727 4.36671 13.1727 7.49972C13.1727 10.6327 10.6329 13.1726 7.49991 13.1726C4.36689 13.1726 1.82707 10.6327 1.82707 7.49972ZM8.24992 4.49999C8.24992 4.9142 7.91413 5.24999 7.49992 5.24999C7.08571 5.24999 6.74992 4.9142 6.74992 4.49999C6.74992 4.08577 7.08571 3.74999 7.49992 3.74999C7.91413 3.74999 8.24992 4.08577 8.24992 4.49999ZM6.00003 5.99999H6.50003H7.50003C7.77618 5.99999 8.00003 6.22384 8.00003 6.49999V9.99999H8.50003H9.00003V11H8.50003H7.50003H6.50003H6.00003V9.99999H6.50003H7.00003V6.99999H6.50003H6.00003V5.99999Z"
-        fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
-      />
-    </motion.svg>
-  );
-}
-
-// ── Public types ─────────────────────────────────────────────────────────────
+import React, { useState, useRef, useEffect, useId } from 'react';
+import { Search, Loader2, ArrowUpRight, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export interface GooeySearchProps {
-  /** Strings to search locally. Ignored when `onSearch` is provided. */
+  /** Static list of searchable strings (ignored when `onSearch` is provided). */
   items?: string[];
-  /** Async/sync custom search function for external data sources. */
-  onSearch?: (query: string) => Promise<string[]> | string[];
-  /** Input placeholder text. */
+  /** Async search callback. Receives the debounced query and returns matching strings. */
+  onSearch?: (query: string) => Promise<string[]>;
+  /** Input placeholder text. Defaults to "Type to search...". */
   placeholder?: string;
-  /** Label shown on the collapsed button. */
+  /** Label shown on the button before activation. */
   buttonLabel?: string;
   /** Called when the user clicks or activates a result item. */
   onSelect?: (item: string) => void;
@@ -159,45 +25,56 @@ export interface GooeySearchProps {
   defaultValue?: string;
 }
 
-// ── Component ────────────────────────────────────────────────────────────────
+function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedValue(value), delay);
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+  return debouncedValue;
+}
 
 export function GooeySearch({
   items = [],
   onSearch,
-  placeholder = "Type to search...",
-  buttonLabel = "Search",
+  placeholder = 'Search subject, course code, or folio...',
   onSelect,
   className,
-  debounceMs = 400,
-  maxResults = 5,
-  defaultValue = "",
+  debounceMs = 300,
+  maxResults = 6,
+  defaultValue = '',
 }: GooeySearchProps) {
-  const uid = useId().replace(/:/g, "_");
-  const filterId = `gooey-search-${uid}`;
-
+  const listboxId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [step, setStep] = useState<1 | 2>(1);
+
   const [searchText, setSearchText] = useState(defaultValue);
   const [results, setResults] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
-  const isUnsupported = useMemo(() => detectUnsupportedBrowser(), []);
   const debouncedQuery = useDebounce(searchText, debounceMs);
 
-  // Focus input when expanded
+  // Close dropdown on outside click
   useEffect(() => {
-    if (step === 2) {
-      inputRef.current?.focus();
-    }
-  }, [step]);
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
-
+  // Fetch suggestions when debounced query updates
   useEffect(() => {
     let cancelled = false;
 
     const run = async () => {
-      if (!debouncedQuery || !debouncedQuery.trim()) {
-        setResults((prev) => (prev.length === 0 ? prev : []));
+      const trimmed = debouncedQuery.trim();
+      if (!trimmed) {
+        setResults([]);
         setIsLoading(false);
         return;
       }
@@ -206,16 +83,18 @@ export function GooeySearch({
       try {
         let data: string[];
         if (onSearch) {
-          data = await onSearch(debouncedQuery.trim());
+          data = await onSearch(trimmed);
         } else {
-          await new Promise<void>((r) => setTimeout(r, 200));
           data = items.filter((item) =>
-            item.toLowerCase().includes(debouncedQuery.trim().toLowerCase())
+            item.toLowerCase().includes(trimmed.toLowerCase())
           );
         }
-        if (!cancelled) setResults(data.slice(0, maxResults));
+        if (!cancelled) {
+          setResults(data.slice(0, maxResults));
+          setActiveIndex(-1);
+        }
       } catch (err) {
-        console.warn("GooeySearch search error:", err);
+        console.warn('Search fetch error:', err);
         if (!cancelled) setResults([]);
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -228,237 +107,122 @@ export function GooeySearch({
     };
   }, [debouncedQuery, items, onSearch, maxResults]);
 
-  const btnPadding = isUnsupported ? "6px 12px" : "8px 16px";
-  const resultPadding = isUnsupported ? "8px 12px" : "10px 16px";
+  const submitQuery = (value: string) => {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    setIsOpen(false);
+    onSelect?.(trimmed);
+  };
 
   return (
-    <div className={cn("relative inline-flex items-center justify-center font-sans", className)}>
-      {/* Keyframe injection for loading spinner */}
-      <style>{`
-        .gooey-search-loading {
-          animation: gooeySearchSpin 0.6s linear infinite;
-          transform-origin: center center;
-        }
-        @keyframes gooeySearchSpin { to { transform: rotate(180deg); } }
-        .gooey-search-input::placeholder { color: var(--paper, #F2EFE9); opacity: 0.6; }
-      `}</style>
+    <div ref={containerRef} className={cn('relative w-full max-w-xl', className)}>
+      <div className="flex items-center h-10 bg-paper border border-ink/20 focus-within:border-oxblood transition-colors">
+        <span className="pl-3 pr-2 text-ash shrink-0 flex items-center" aria-hidden="true">
+          {isLoading ? (
+            <Loader2 className="w-4 h-4 animate-spin text-oxblood" />
+          ) : (
+            <Search className="w-4 h-4" />
+          )}
+        </span>
 
-      {/* SVG gooey filter — zero size, no layout impact */}
-      <svg aria-hidden="true" style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }}>
-        <defs>
-          <filter id={filterId}>
-            <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
-            <feColorMatrix
-              in="blur"
-              type="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -15"
-              result="goo"
-            />
-            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-          </filter>
-        </defs>
-      </svg>
+        <input
+          ref={inputRef}
+          type="text"
+          value={searchText}
+          placeholder={placeholder}
+          aria-label="Search academic catalogue"
+          aria-expanded={isOpen && results.length > 0}
+          aria-controls={listboxId}
+          aria-autocomplete="list"
+          onFocus={() => {
+            if (results.length > 0) setIsOpen(true);
+          }}
+          onChange={(e) => {
+            setSearchText(e.target.value);
+            setIsOpen(true);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowDown') {
+              if (results.length > 0) {
+                e.preventDefault();
+                setIsOpen(true);
+                setActiveIndex((prev) => (prev + 1) % results.length);
+              }
+            } else if (e.key === 'ArrowUp') {
+              if (results.length > 0) {
+                e.preventDefault();
+                setIsOpen(true);
+                setActiveIndex((prev) => (prev <= 0 ? results.length - 1 : prev - 1));
+              }
+            } else if (e.key === 'Enter') {
+              e.preventDefault();
+              if (isOpen && activeIndex >= 0 && results[activeIndex]) {
+                submitQuery(results[activeIndex]);
+              } else if (searchText.trim()) {
+                submitQuery(searchText);
+              }
+            } else if (e.key === 'Escape') {
+              setIsOpen(false);
+              setActiveIndex(-1);
+            }
+          }}
+          className="w-full h-full bg-transparent text-sm text-ink placeholder:text-ash/70 focus:outline-none pr-2"
+        />
 
-      {/* Gooey container — this is where the morphing magic happens */}
-      <div
-        style={{
-          filter: isUnsupported ? "none" : `url(#${filterId})`,
-          cursor: "pointer",
-          maxWidth: "max-content",
-          position: "relative",
-          zIndex: 40,
-        }}
-      >
-        {/* Results — positioned to float smoothly below the expanded bar */}
-        {results.length > 0 && (
-          <div
-            role="listbox"
-            aria-label="Search results"
-            style={{ position: "relative", zIndex: 50 }}
+        {searchText && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearchText('');
+              setResults([]);
+              setIsOpen(false);
+              inputRef.current?.focus();
+            }}
+            aria-label="Clear input"
+            className="p-1.5 text-ash hover:text-ink transition-colors cursor-pointer shrink-0"
           >
-            <AnimatePresence>
-              {results.map((item, index) => (
-                <motion.div
-                  key={item}
-                  role="option"
-                  tabIndex={0}
-                  onClick={() => onSelect?.(item)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onSelect?.(item);
-                    }
-                  }}
-                  whileHover={{ scale: 1.02, transition: { duration: 0.15 } }}
-                  variants={getResultVariants(index, isUnsupported)}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  transition={getResultTransition(index)}
-                  title={item}
-                  style={{
-                    backgroundColor: "var(--foreground, #0E0E11)",
-                    borderRadius: 30,
-                    padding: resultPadding,
-                    width: "100%",
-                    color: "var(--background, #F2EFE9)",
-                    position: "absolute",
-                    left: 0,
-                    fontSize: 13,
-                    fontFamily: "var(--font-inter-tight), sans-serif",
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    boxShadow: "0 6px 18px rgba(14, 14, 17, 0.25)",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-                    <InfoSvgIcon index={index} />
-                    <motion.span
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: index * 0.12 + 0.2 }}
-                      style={{
-                        position: "relative",
-                        top: -0.35,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {item}
-                    </motion.span>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
+            <X className="w-3.5 h-3.5" />
+          </button>
         )}
 
-        {/* Morphing search button */}
-        <motion.div
-          variants={buttonMotionVariants}
-          initial="step1"
-          animate={step === 1 ? "step1" : "step2"}
-          transition={{ duration: 0.65, type: "spring", bounce: 0.15 }}
-          onClick={() => step === 1 && setStep(2)}
-          whileHover={{ scale: step === 2 ? 1 : 1.03 }}
-          whileTap={{ scale: 0.96 }}
-          role={step === 1 ? "button" : undefined}
-          aria-label={step === 1 ? buttonLabel : undefined}
-          style={{
-            backgroundColor: "var(--foreground, #0E0E11)",
-            color: "var(--background, #F2EFE9)",
-            cursor: "pointer",
-            outline: "none",
-            border: "1px solid rgba(14, 14, 17, 0.2)",
-            borderRadius: 9999,
-            padding: btnPadding,
-            display: "flex",
-            alignItems: "center",
-            height: 38,
-            boxShadow: "0 2px 8px rgba(14, 14, 17, 0.15)",
-          }}
+        <button
+          type="button"
+          onClick={() => submitQuery(searchText)}
+          disabled={!searchText.trim()}
+          className="h-full px-3.5 bg-ink text-paper hover:bg-oxblood disabled:opacity-40 disabled:hover:bg-ink text-xs meta-mono tracking-wider transition-colors cursor-pointer shrink-0 flex items-center gap-1.5"
         >
-          {step === 1 ? (
-            <span
-              style={{
-                pointerEvents: "none",
-                textAlign: "center",
-                position: "relative",
-                color: "var(--background, #F2EFE9)",
-                opacity: 0.9,
-                fontSize: 12,
-                fontWeight: 600,
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
-                fontFamily: "var(--font-inter-tight), sans-serif",
-                display: "block",
-                width: "100%",
-                paddingLeft: 4,
-                paddingRight: 4,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {buttonLabel}
-            </span>
-          ) : (
-            <input
-              ref={inputRef}
-              type="text"
-              value={searchText}
-              className="gooey-search-input"
-              placeholder={placeholder}
-              aria-label="Search academic catalogue"
-              onChange={(e) => setSearchText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  if (results.length > 0) {
-                    onSelect?.(results[0]);
-                  } else if (searchText.trim()) {
-                    onSelect?.(searchText.trim());
-                  }
-                } else if (e.key === "Escape") {
-                  if (!searchText) setStep(1);
-                  setResults([]);
-                }
-              }}
-              style={{
-                width: "100%",
-                backgroundColor: "transparent",
-                outline: "none",
-                border: "none",
-                color: "var(--background, #F2EFE9)",
-                fontSize: 13,
-                fontFamily: "var(--font-inter-tight), sans-serif",
-                paddingLeft: 6,
-                paddingRight: 24,
-              }}
-            />
-          )}
-        </motion.div>
-
-        {/* Floating icon bubble */}
-        <AnimatePresence mode="wait">
-          {step === 2 && (
-            <motion.div
-              key="icon-bubble"
-              initial="hidden"
-              animate="visible"
-              exit="hidden"
-              variants={iconMotionVariants}
-              transition={{ delay: 0.08, duration: 0.75, type: "spring", bounce: 0.15 }}
-              onClick={() => {
-                if (searchText.trim()) {
-                  onSelect?.(searchText.trim());
-                } else {
-                  setStep(1);
-                }
-              }}
-              style={{
-                position: "absolute",
-                backgroundColor: "var(--foreground, #0E0E11)",
-                width: isUnsupported ? 34 : 40,
-                height: isUnsupported ? 34 : 40,
-                right: -6,
-                top: -1,
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                borderRadius: 9999,
-                color: "var(--background, #F2EFE9)",
-                boxShadow: "0 2px 8px rgba(14, 14, 17, 0.2)",
-              }}
-            >
-              {isLoading ? <LoadingSvgIcon /> : <SearchSvgIcon isUnsupported={isUnsupported} />}
-            </motion.div>
-          )}
-        </AnimatePresence>
+          <span>Search</span>
+        </button>
       </div>
+
+      {/* Clean Suggestions Dropdown */}
+      {isOpen && results.length > 0 && (
+        <div
+          id={listboxId}
+          role="listbox"
+          aria-label="Search results"
+          className="absolute left-0 right-0 top-full mt-1 bg-card border border-ink/20 shadow-lg z-50 divide-y divide-ink/10 max-h-72 overflow-y-auto"
+        >
+          {results.map((item, index) => (
+            <button
+              key={`${item}-${index}`}
+              type="button"
+              role="option"
+              aria-selected={activeIndex === index}
+              onClick={() => submitQuery(item)}
+              className={cn(
+                'w-full px-3.5 py-2.5 text-left text-xs sm:text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer',
+                activeIndex === index
+                  ? 'bg-bone text-oxblood font-medium'
+                  : 'text-ink hover:bg-bone/60'
+              )}
+            >
+              <span className="truncate">{item}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-ash shrink-0" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
