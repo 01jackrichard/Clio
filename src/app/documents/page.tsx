@@ -491,6 +491,7 @@ export default async function DocumentsPage({ searchParams }: DocumentsPageProps
               {page > 1 ? (
                 <Link
                   href={buildPageUrl(page - 1)}
+                  scroll={false}
                   className={buttonVariants({
                     variant: 'outline',
                     size: 'sm',
@@ -515,6 +516,7 @@ export default async function DocumentsPage({ searchParams }: DocumentsPageProps
                       <Link
                         key={p}
                         href={buildPageUrl(p)}
+                        scroll={false}
                         className={`w-8 h-8 flex items-center justify-center meta-mono text-xs transition-colors border ${
                           p === page
                             ? 'bg-ink text-paper border-ink font-semibold'
@@ -532,6 +534,7 @@ export default async function DocumentsPage({ searchParams }: DocumentsPageProps
               {page < totalPages ? (
                 <Link
                   href={buildPageUrl(page + 1)}
+                  scroll={false}
                   className={buttonVariants({
                     variant: 'outline',
                     size: 'sm',

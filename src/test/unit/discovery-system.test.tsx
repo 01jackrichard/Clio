@@ -76,7 +76,7 @@ describe('Clio Academic Discovery System Components', () => {
       expect(screen.getByText('Anna University (Affiliated Colleges)')).toBeInTheDocument();
 
       fireEvent.click(screen.getByText('Anna University (Affiliated Colleges)'));
-      expect(mockPush).toHaveBeenCalledWith(expect.stringContaining('institution=anna-university'));
+      expect(mockPush).toHaveBeenCalledWith(expect.stringContaining('institution=anna-university'), { scroll: false });
     });
   });
 
@@ -108,7 +108,7 @@ describe('Clio Academic Discovery System Components', () => {
       const semesterTab = screen.getByRole('tab', { name: /By Semester/i });
       fireEvent.click(semesterTab);
 
-      expect(mockPush).toHaveBeenCalledWith(expect.stringContaining('mode=semester'));
+      expect(mockPush).toHaveBeenCalledWith(expect.stringContaining('mode=semester'), { scroll: false });
     });
   });
 
@@ -133,7 +133,7 @@ describe('Clio Academic Discovery System Components', () => {
       const listBtn = screen.getByLabelText('List View');
       fireEvent.click(listBtn);
 
-      expect(mockPush).toHaveBeenCalledWith(expect.stringContaining('layout=list'));
+      expect(mockPush).toHaveBeenCalledWith(expect.stringContaining('layout=list'), { scroll: false });
     });
 
     it('renders active filter chips when filters are applied in searchParams', () => {

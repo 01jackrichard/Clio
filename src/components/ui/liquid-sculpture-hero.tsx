@@ -11,6 +11,7 @@
  */
 
 import * as React from "react"
+import Link from "next/link"
 
 /* ────────────────────────────────────────────────────────────────────
    Engine (WebGL2 GPGPU particles)
@@ -1665,15 +1666,21 @@ export default function SculptureHero(props: SculptureHeroProps) {
 
       {showNav && (
         <nav ref={navRef} className="sh-nav" aria-label="Primary">
-          <a className="sh-brand" href="#">
+          <Link className="sh-brand" href="/">
             {brand}
-          </a>
+          </Link>
           <ul className="sh-links">
             {navLinks.map((l, i) => (
               <li key={i}>
-                <a className="sh-link" href={l.href}>
-                  {l.label}
-                </a>
+                {l.href.startsWith('/') ? (
+                  <Link className="sh-link" href={l.href}>
+                    {l.label}
+                  </Link>
+                ) : (
+                  <a className="sh-link" href={l.href}>
+                    {l.label}
+                  </a>
+                )}
               </li>
             ))}
             {themeToggle && (
@@ -1690,9 +1697,15 @@ export default function SculptureHero(props: SculptureHeroProps) {
             )}
             {navCta && navCta.label && (
               <li className="sh-keep">
-                <a className="sh-navcta" href={navCta.href}>
-                  {navCta.label}
-                </a>
+                {navCta.href.startsWith('/') ? (
+                  <Link className="sh-navcta" href={navCta.href}>
+                    {navCta.label}
+                  </Link>
+                ) : (
+                  <a className="sh-navcta" href={navCta.href}>
+                    {navCta.label}
+                  </a>
+                )}
               </li>
             )}
           </ul>
@@ -1716,16 +1729,30 @@ export default function SculptureHero(props: SculptureHeroProps) {
           {body ? <p className="sh-body">{body}</p> : null}
           <div className="sh-ctas">
             {primaryCta && primaryCta.label ? (
-              <a className="sh-btn" href={primaryCta.href}>
-                {primaryCta.label}
-                <Arrow />
-              </a>
+              primaryCta.href.startsWith('/') ? (
+                <Link className="sh-btn" href={primaryCta.href}>
+                  {primaryCta.label}
+                  <Arrow />
+                </Link>
+              ) : (
+                <a className="sh-btn" href={primaryCta.href}>
+                  {primaryCta.label}
+                  <Arrow />
+                </a>
+              )
             ) : null}
             {secondaryCta && secondaryCta.label ? (
-              <a className="sh-txt" href={secondaryCta.href}>
-                {secondaryCta.label}
-                <Arrow />
-              </a>
+              secondaryCta.href.startsWith('/') ? (
+                <Link className="sh-txt" href={secondaryCta.href}>
+                  {secondaryCta.label}
+                  <Arrow />
+                </Link>
+              ) : (
+                <a className="sh-txt" href={secondaryCta.href}>
+                  {secondaryCta.label}
+                  <Arrow />
+                </a>
+              )
             ) : null}
           </div>
         </div>

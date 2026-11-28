@@ -30,8 +30,8 @@ function useDebounce<T>(value: T, delay: number): T {
 // ── Animation variants ───────────────────────────────────────────────────────
 
 const buttonMotionVariants = {
-  step1: { x: 0, width: 120 },
-  step2: { x: -25, width: 280 },
+  step1: { x: 0, width: 148 },
+  step2: { x: 0, width: 290 },
 };
 
 const iconMotionVariants = {
@@ -303,7 +303,7 @@ export function GooeySearch({
                     width: "100%",
                     color: "var(--background, #F2EFE9)",
                     position: "absolute",
-                    left: isUnsupported ? 0 : -25,
+                    left: 0,
                     fontSize: 13,
                     fontFamily: "var(--font-inter-tight), sans-serif",
                     cursor: "pointer",

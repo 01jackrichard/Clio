@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Layers, FileText, Calendar, Compass } from 'lucide-react';
 
@@ -19,6 +19,7 @@ export function BrowseModeSelector({
 }: BrowseModeSelectorProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
 
   const activeMode = (searchParams.get('mode') as typeof currentMode) || currentMode || 'all';
 
@@ -30,7 +31,9 @@ export function BrowseModeSelector({
       params.set('mode', mode);
     }
     params.delete('page'); // Reset to page 1 on mode switch
-    router.push(`/documents?${params.toString()}`);
+    startTransition(() => {
+      router.push(`/documents?${params.toString()}`, { scroll: false });
+    });
   };
 
   const tabs = [
@@ -65,7 +68,13 @@ export function BrowseModeSelector({
   ];
 
   return (
-    <div className="border-b border-ink/15 bg-card">
+    <div className={`relative border-b border-ink/15 bg-card transition-opacity ${isPending ? 'opacity-75' : 'opacity-100'}`}>
+      {isPending && (
+        <div
+          className="absolute top-0 left-0 right-0 h-0.5 bg-oxblood/70 animate-pulse"
+          aria-hidden="true"
+        />
+      )}
       <div
         role="tablist"
         aria-label="Catalogue Discovery Modes"

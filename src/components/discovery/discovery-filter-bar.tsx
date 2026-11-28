@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   SlidersHorizontal,
@@ -31,6 +31,7 @@ export function DiscoveryFilterBar({
 }: DiscoveryFilterBarProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
@@ -56,7 +57,9 @@ export function DiscoveryFilterBar({
       }
     });
     params.delete('page'); // Reset to page 1
-    router.push(`/documents?${params.toString()}`);
+    startTransition(() => {
+      router.push(`/documents?${params.toString()}`, { scroll: false });
+    });
   };
 
   const handleGooeySearch = async (query: string): Promise<string[]> => {
@@ -134,7 +137,9 @@ export function DiscoveryFilterBar({
     if (inst) params.set('institution', inst);
     if (layout !== 'grid') params.set('layout', layout);
 
-    router.push(`/documents${params.toString() ? `?${params.toString()}` : ''}`);
+    startTransition(() => {
+      router.push(`/documents${params.toString() ? `?${params.toString()}` : ''}`, { scroll: false });
+    });
     setMobileDrawerOpen(false);
   };
 
@@ -162,7 +167,10 @@ export function DiscoveryFilterBar({
   return (
     <div className="space-y-3">
       {/* 1. Main Search & Action Bar */}
-      <div className="bg-card border border-ink/15 p-2 sm:p-2.5">
+      <div className={`relative bg-card border border-ink/15 p-2 sm:p-2.5 transition-opacity ${isPending ? 'opacity-80' : 'opacity-100'}`}>
+        {isPending && (
+          <div className="absolute top-0 left-0 right-0 h-0.5 bg-oxblood/70 animate-pulse" aria-hidden="true" />
+        )}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           {/* Gooey Search Component */}
           <div className="flex-1 flex items-center justify-start min-h-[42px] relative z-30">

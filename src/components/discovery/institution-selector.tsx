@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Landmark, CheckCircle2, ChevronDown, X, Globe, Search, School } from 'lucide-react';
 import { InstitutionInfo, getAvailableInstitutions } from '@/lib/services/institution-service';
@@ -12,6 +12,7 @@ interface InstitutionSelectorProps {
 export function InstitutionSelector({ currentInstitution }: InstitutionSelectorProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [, startTransition] = useTransition();
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -54,7 +55,9 @@ export function InstitutionSelector({ currentInstitution }: InstitutionSelectorP
       params.set('institution', code);
     }
     params.delete('page'); // Reset pagination
-    router.push(`/documents?${params.toString()}`);
+    startTransition(() => {
+      router.push(`/documents?${params.toString()}`, { scroll: false });
+    });
     setIsOpen(false);
   };
 
