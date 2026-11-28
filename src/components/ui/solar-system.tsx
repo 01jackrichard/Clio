@@ -271,9 +271,9 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
           dangerouslySetInnerHTML={{
             __html: `
             .scope-${scopeId} {
-              --radius-inner: 130px;
-              --radius-mid: 210px;
-              --radius-outer: 290px;
+              --radius-inner: 120px;
+              --radius-mid: 195px;
+              --radius-outer: 270px;
             }
 
             @media (max-width: 1024px) {
@@ -425,29 +425,32 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
               </div>
             )}
 
-            {/* Inspector Card moved into Left Column */}
+            {/* Inspector Card — Editorial Folio Panel */}
             {showDetailPanel && activeItem && (
               <div className="w-full">
-                <div className="p-4 sm:p-5 bg-card border border-ink/20 shadow-xs space-y-3.5">
-                  {/* Header Strip with Ring Info, Node Type, and Play/Pause Toggle */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 pb-2.5">
-                    <div className="flex items-center gap-2 text-[11px] meta-mono">
-                      <span className="text-oxblood font-semibold uppercase tracking-wider">
+                <div className="bg-card border border-ink/15 shadow-sm">
+                  {/* Top Meta Bar */}
+                  <div className="px-5 py-3 bg-paper/60 border-b border-ink/10 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-[10px] meta-mono">
+                      <span className="inline-block w-1.5 h-1.5 rounded-full bg-oxblood" aria-hidden="true" />
+                      <span className="text-oxblood font-semibold tracking-wider">
                         {activeOrbit?.name || 'Clio Ecosystem'}
                       </span>
-                      <span className="text-ink/30">/</span>
+                      <span className="text-ink/25">/</span>
                       <span className="text-ash">{activeItem.type || 'Archive Component'}</span>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      {/* Reset view */}
+                      <span className="text-[10px] meta-mono text-ash/70">
+                        {String(allItems.findIndex((i) => i.id === activeItem.id) + 1).padStart(2, '0')} / {String(allItems.length).padStart(2, '0')}
+                      </span>
                       {activeNodeId !== (orbits[0]?.items[0]?.id || '') && (
                         <button
                           type="button"
                           onClick={() =>
                             setActiveNodeId(orbits[0]?.items[0]?.id || 'institutions')
                           }
-                          className="p-1 text-ash hover:text-ink transition-colors"
+                          className="p-1 text-ash hover:text-ink transition-colors cursor-pointer"
                           title="Reset Selection"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
@@ -456,34 +459,37 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
                     </div>
                   </div>
 
-                  {/* Node Title, Badge & Description */}
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="flex items-center justify-center w-8 h-8 rounded-full bg-paper border border-ink/15 text-oxblood shrink-0">
+                  {/* Active Node Details */}
+                  <div className="p-5 sm:p-6 space-y-4">
+                    <div className="flex items-start gap-3.5">
+                      <span className="flex items-center justify-center w-10 h-10 rounded-full bg-paper border border-ink/15 text-oxblood shrink-0 mt-0.5 shadow-2xs">
                         {activeItem.svg}
                       </span>
-                      <h3 className="font-display text-lg sm:text-xl font-medium text-ink tracking-tight">
-                        {activeItem.label}
-                      </h3>
-                      {activeItem.badge && (
-                        <span className="px-2 py-0.5 text-[10px] meta-mono bg-oxblood/10 text-oxblood font-medium border border-oxblood/20 rounded-xs">
-                          {activeItem.badge}
-                        </span>
-                      )}
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-display text-xl sm:text-2xl font-medium text-ink tracking-tight leading-snug">
+                            {activeItem.label}
+                          </h3>
+                          {activeItem.badge && (
+                            <span className="px-2 py-0.5 text-[10px] meta-mono bg-oxblood/10 text-oxblood font-medium border border-oxblood/20 rounded-full">
+                              {activeItem.badge}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs sm:text-sm text-ash leading-relaxed">
+                          {activeItem.desc}
+                        </p>
+                      </div>
                     </div>
 
-                    <p className="text-xs sm:text-sm text-ash leading-relaxed">
-                      {activeItem.desc}
-                    </p>
-
-                    <div className="pt-1">
+                    <div className="pt-1 flex items-center justify-between gap-3">
                       {activeItem.href ? (
                         <Link
                           href={activeItem.href}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-ink text-paper hover:bg-oxblood text-xs font-medium tracking-tight transition-colors cursor-pointer"
+                          className="group inline-flex items-center gap-2 px-4 py-2.5 bg-ink text-paper hover:bg-oxblood text-xs font-medium tracking-tight transition-colors cursor-pointer"
                         >
                           <span>{activeItem.actionLabel || 'Explore in Archive'}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
+                          <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         </Link>
                       ) : (
                         <span className="text-xs meta-mono text-ash italic">
@@ -493,27 +499,44 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
                     </div>
                   </div>
 
-                  {/* Direct Quick-Switcher Pills for Touch / Keyboard Users */}
-                  <div className="pt-2.5 border-t border-ink/10">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] meta-mono text-ash/80 mr-1">
-                        Orbit Index:
+                  {/* Clean 2-Column Index Directory */}
+                  <div className="px-5 py-4 bg-paper/40 border-t border-ink/10 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] meta-mono text-ash/80 tracking-widest">
+                        Orbit Index
                       </span>
-                      {allItems.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => handleNodeClick(item)}
-                          className={cn(
-                            'text-[10px] meta-mono px-2 py-1 border transition-colors whitespace-nowrap cursor-pointer',
-                            item.id === activeItem.id
-                              ? 'bg-oxblood text-paper border-oxblood'
-                              : 'bg-paper text-ash border-ink/15 hover:border-ink hover:text-ink'
-                          )}
-                        >
-                          {item.label}
-                        </button>
-                      ))}
+                      <span className="text-[10px] meta-mono text-ash/60">
+                        Select node to inspect
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                      {allItems.map((item, idx) => {
+                        const isSelected = item.id === activeItem.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => handleNodeClick(item)}
+                            className={cn(
+                              'flex items-center gap-2 px-2.5 py-1.5 text-left text-xs transition-colors rounded-xs cursor-pointer truncate',
+                              isSelected
+                                ? 'bg-oxblood text-paper font-medium shadow-2xs'
+                                : 'text-ash hover:text-ink hover:bg-bone/70'
+                            )}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                'font-mono text-[10px] shrink-0',
+                                isSelected ? 'text-paper/75' : 'text-ash/60'
+                              )}
+                            >
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <span className="truncate">{item.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -521,11 +544,11 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
             )}
           </div>
 
-          {/* Right Column: 3D Orbit Stage Viewport */}
-          <div className="lg:col-span-7 relative flex items-center justify-center w-full h-[320px] sm:h-[380px] lg:h-[440px] perspective-[1200px] overflow-hidden sm:overflow-visible">
+          {/* Right Column: 3D Orbit Stage Viewport (shifted slightly right for clean breathing room) */}
+          <div className="lg:col-span-7 relative flex items-center justify-center lg:pl-10 xl:pl-14 w-full h-[320px] sm:h-[380px] lg:h-[450px] perspective-[1200px] overflow-hidden sm:overflow-visible">
             {/* Tiltable Orbit Container (handles 3D tilt coordinates) */}
             <div
-              className="absolute w-[340px] h-[340px] lg:w-[680px] lg:h-[680px] flex items-center justify-center"
+              className="absolute w-[340px] h-[340px] lg:w-[640px] lg:h-[640px] flex items-center justify-center lg:translate-x-4"
               style={{
                 transform: 'rotateX(65deg) rotateY(-10deg)',
                 transformStyle: 'preserve-3d',
