@@ -82,17 +82,10 @@ describe('SolarSystem Component — Clio Academic Ecosystem', () => {
     expect(uploadLink).toHaveAttribute('href', '/upload');
   });
 
-  it('toggles pause and resume on orbit rotation', () => {
+  it('does not render a pause orbit button', () => {
     render(<SolarSystem />);
 
-    const pauseButton = screen.getByRole('button', { name: /Pause Orbit/i });
-    expect(pauseButton).toBeInTheDocument();
-
-    fireEvent.click(pauseButton);
-    expect(screen.getByRole('button', { name: /Resume Orbit/i })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /Resume Orbit/i }));
-    expect(screen.getByRole('button', { name: /Pause Orbit/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Pause Orbit/i })).not.toBeInTheDocument();
   });
 
   it('supports custom orbits and fires onSelectNode callback', () => {

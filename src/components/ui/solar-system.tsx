@@ -5,8 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   ArrowUpRight,
-  Pause,
-  Play,
   RotateCcw,
   BookOpen,
   Calendar,
@@ -442,26 +440,6 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
                     </div>
 
                     <div className="flex items-center gap-2">
-                      {/* Orbit Play/Pause Toggle */}
-                      <button
-                        type="button"
-                        onClick={() => setInternalPaused(!isPaused)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] meta-mono bg-paper border border-ink/20 hover:border-ink transition-colors text-ink cursor-pointer"
-                        title={isPaused ? 'Resume Orbit Animation' : 'Pause Orbit Animation'}
-                      >
-                        {isPaused ? (
-                          <>
-                            <Play className="w-3 h-3 text-oxblood" />
-                            <span>Resume Orbit</span>
-                          </>
-                        ) : (
-                          <>
-                            <Pause className="w-3 h-3 text-oxblood" />
-                            <span>Pause Orbit</span>
-                          </>
-                        )}
-                      </button>
-
                       {/* Reset view */}
                       {activeNodeId !== (orbits[0]?.items[0]?.id || '') && (
                         <button
