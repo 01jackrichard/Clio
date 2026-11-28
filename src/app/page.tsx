@@ -46,7 +46,7 @@ export default function HomePage() {
           href: '/auth/register',
         }}
         backdropText="CLIO"
-        showCredit={true}
+        showCredit={false}
       />
 
       {/* ─────────────────────────────────────────────────────────────
@@ -136,7 +136,7 @@ export default function HomePage() {
           Interactive planetary orbit visualization of Clio's connected
           academic resources, subjects, collections, and student folios.
          ───────────────────────────────────────────────────────────── */}
-      <section id="academic-ecosystem" className="py-20 sm:py-28 bg-bone border-t border-ink/15 overflow-hidden">
+      <section id="academic-ecosystem" className="py-14 sm:py-20 bg-bone border-t border-ink/15 overflow-hidden">
         <div className="container-editorial">
           <SolarSystem
             eyebrow="THE CLIO ECOSYSTEM"
@@ -170,11 +170,6 @@ export default function HomePage() {
             <p className="text-sm sm:text-base leading-relaxed text-ash max-w-xl mx-auto">
               Every enduring idea begins in intimate study—with open manuscripts, critical annotations, and deep inquiry. Clio preserves, verifies, and connects each folio into an enduring institutional record.
             </p>
-
-            <div className="pt-2 flex items-center justify-center gap-2 text-xs meta-mono text-ash/80">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-oxblood animate-pulse" />
-              <span>Scroll down to experience the visual transition</span>
-            </div>
           </div>
         </div>
       </section>

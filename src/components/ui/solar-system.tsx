@@ -273,16 +273,16 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
           dangerouslySetInnerHTML={{
             __html: `
             .scope-${scopeId} {
-              --radius-inner: 175px;
-              --radius-mid: 285px;
-              --radius-outer: 395px;
+              --radius-inner: 130px;
+              --radius-mid: 210px;
+              --radius-outer: 290px;
             }
 
-            @media (max-width: 840px) {
+            @media (max-width: 1024px) {
               .scope-${scopeId} {
-                --radius-inner: 110px;
-                --radius-mid: 180px;
-                --radius-outer: 245px;
+                --radius-inner: 115px;
+                --radius-mid: 185px;
+                --radius-outer: 255px;
               }
             }
 
@@ -400,41 +400,159 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
           }}
         />
 
-        {/* Optional Header Content if supplied via props */}
-        {(eyebrow || title || description) && (
-          <div className="max-w-3xl mx-auto text-center space-y-3 mb-6 sm:mb-10 px-4">
-            {eyebrow && (
-              <div className="inline-flex items-center gap-3">
-                <span className="meta-mono text-oxblood font-semibold tracking-widest text-xs uppercase">
-                  {eyebrow}
-                </span>
-                <span className="block h-px w-8 bg-ink/30" />
-                <span className="label-eyebrow text-xs">INTERACTIVE ARCHIVE</span>
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left Column: Header + Folio Inspector Panel */}
+          <div className="lg:col-span-5 flex flex-col gap-5">
+            {(eyebrow || title || description) && (
+              <div className="text-center lg:text-left space-y-2.5">
+                {eyebrow && (
+                  <div className="inline-flex items-center gap-3">
+                    <span className="meta-mono text-oxblood font-semibold tracking-widest text-xs uppercase">
+                      {eyebrow}
+                    </span>
+                    <span className="block h-px w-8 bg-ink/30" />
+                    <span className="label-eyebrow text-xs">INTERACTIVE ARCHIVE</span>
+                  </div>
+                )}
+                {title && (
+                  <h2 className="font-display text-3xl sm:text-4xl leading-[1.06] tracking-[-0.03em] text-ink text-balance">
+                    {title}
+                  </h2>
+                )}
+                {description && (
+                  <p className="text-sm leading-relaxed text-ash max-w-xl mx-auto lg:mx-0">
+                    {description}
+                  </p>
+                )}
               </div>
             )}
-            {title && (
-              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl leading-[1.06] tracking-[-0.03em] text-ink text-balance">
-                {title}
-              </h2>
-            )}
-            {description && (
-              <p className="text-sm sm:text-base leading-relaxed text-ash max-w-xl mx-auto">
-                {description}
-              </p>
+
+            {/* Inspector Card moved into Left Column */}
+            {showDetailPanel && activeItem && (
+              <div className="w-full">
+                <div className="p-4 sm:p-5 bg-card border border-ink/20 shadow-xs space-y-3.5">
+                  {/* Header Strip with Ring Info, Node Type, and Play/Pause Toggle */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 pb-2.5">
+                    <div className="flex items-center gap-2 text-[11px] meta-mono">
+                      <span className="text-oxblood font-semibold uppercase tracking-wider">
+                        {activeOrbit?.name || 'Clio Ecosystem'}
+                      </span>
+                      <span className="text-ink/30">/</span>
+                      <span className="text-ash">{activeItem.type || 'Archive Component'}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {/* Orbit Play/Pause Toggle */}
+                      <button
+                        type="button"
+                        onClick={() => setInternalPaused(!isPaused)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] meta-mono bg-paper border border-ink/20 hover:border-ink transition-colors text-ink cursor-pointer"
+                        title={isPaused ? 'Resume Orbit Animation' : 'Pause Orbit Animation'}
+                      >
+                        {isPaused ? (
+                          <>
+                            <Play className="w-3 h-3 text-oxblood" />
+                            <span>Resume Orbit</span>
+                          </>
+                        ) : (
+                          <>
+                            <Pause className="w-3 h-3 text-oxblood" />
+                            <span>Pause Orbit</span>
+                          </>
+                        )}
+                      </button>
+
+                      {/* Reset view */}
+                      {activeNodeId !== (orbits[0]?.items[0]?.id || '') && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveNodeId(orbits[0]?.items[0]?.id || 'institutions')
+                          }
+                          className="p-1 text-ash hover:text-ink transition-colors"
+                          title="Reset Selection"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Node Title, Badge & Description */}
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="flex items-center justify-center w-8 h-8 rounded-full bg-paper border border-ink/15 text-oxblood shrink-0">
+                        {activeItem.svg}
+                      </span>
+                      <h3 className="font-display text-lg sm:text-xl font-medium text-ink tracking-tight">
+                        {activeItem.label}
+                      </h3>
+                      {activeItem.badge && (
+                        <span className="px-2 py-0.5 text-[10px] meta-mono bg-oxblood/10 text-oxblood font-medium border border-oxblood/20 rounded-xs">
+                          {activeItem.badge}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-ash leading-relaxed">
+                      {activeItem.desc}
+                    </p>
+
+                    <div className="pt-1">
+                      {activeItem.href ? (
+                        <Link
+                          href={activeItem.href}
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-ink text-paper hover:bg-oxblood text-xs font-medium tracking-tight transition-colors cursor-pointer"
+                        >
+                          <span>{activeItem.actionLabel || 'Explore in Archive'}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                      ) : (
+                        <span className="text-xs meta-mono text-ash italic">
+                          Core Institutional Engine
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Direct Quick-Switcher Pills for Touch / Keyboard Users */}
+                  <div className="pt-2.5 border-t border-ink/10">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[10px] meta-mono text-ash/80 mr-1">
+                        Orbit Index:
+                      </span>
+                      {allItems.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleNodeClick(item)}
+                          className={cn(
+                            'text-[10px] meta-mono px-2 py-1 border transition-colors whitespace-nowrap cursor-pointer',
+                            item.id === activeItem.id
+                              ? 'bg-oxblood text-paper border-oxblood'
+                              : 'bg-paper text-ash border-ink/15 hover:border-ink hover:text-ink'
+                          )}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
             )}
           </div>
-        )}
 
-        {/* 3D Orbit Stage Viewport */}
-        <div className="relative flex items-center justify-center w-full max-w-[940px] h-[340px] sm:h-[420px] md:h-[480px] perspective-[1200px] overflow-hidden sm:overflow-visible">
-          {/* Tiltable Orbit Container (handles 3D tilt coordinates) */}
-          <div
-            className="absolute w-[360px] h-[360px] md:w-[940px] md:h-[940px] flex items-center justify-center"
-            style={{
-              transform: 'rotateX(65deg) rotateY(-10deg)',
-              transformStyle: 'preserve-3d',
-            }}
-          >
+          {/* Right Column: 3D Orbit Stage Viewport */}
+          <div className="lg:col-span-7 relative flex items-center justify-center w-full h-[320px] sm:h-[380px] lg:h-[440px] perspective-[1200px] overflow-hidden sm:overflow-visible">
+            {/* Tiltable Orbit Container (handles 3D tilt coordinates) */}
+            <div
+              className="absolute w-[340px] h-[340px] lg:w-[680px] lg:h-[680px] flex items-center justify-center"
+              style={{
+                transform: 'rotateX(65deg) rotateY(-10deg)',
+                transformStyle: 'preserve-3d',
+              }}
+            >
             {/* 
               ======================================================================
               CENTRAL SUN CORE (CLIO MONOGRAM MEDALLION)
@@ -592,129 +710,7 @@ export const SolarSystem = React.forwardRef<HTMLDivElement, SolarSystemProps>(
             })}
           </div>
         </div>
-
-        {/* 
-          ======================================================================
-          INTERACTIVE CONTROLS & FOLIO INSPECTOR PANEL
-          Displays truthful details for the active node with direct navigation.
-          ======================================================================
-        */}
-        {showDetailPanel && activeItem && (
-          <div className="w-full max-w-3xl mt-6 sm:mt-10 px-4">
-            <div className="p-5 sm:p-7 bg-card border border-ink/20 shadow-xs space-y-4">
-              {/* Header Strip with Ring Info, Node Type, and Play/Pause Toggle */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-3">
-                <div className="flex items-center gap-2 sm:gap-3 text-xs meta-mono">
-                  <span className="text-oxblood font-semibold uppercase tracking-wider">
-                    {activeOrbit?.name || 'Clio Ecosystem'}
-                  </span>
-                  <span className="text-ink/30">/</span>
-                  <span className="text-ash">{activeItem.type || 'Archive Component'}</span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {/* Orbit Play/Pause Toggle */}
-                  <button
-                    type="button"
-                    onClick={() => setInternalPaused(!isPaused)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] meta-mono bg-paper border border-ink/20 hover:border-ink transition-colors text-ink cursor-pointer"
-                    title={isPaused ? 'Resume Orbit Animation' : 'Pause Orbit Animation'}
-                  >
-                    {isPaused ? (
-                      <>
-                        <Play className="w-3 h-3 text-oxblood" />
-                        <span>Resume Orbit</span>
-                      </>
-                    ) : (
-                      <>
-                        <Pause className="w-3 h-3 text-oxblood" />
-                        <span>Pause Orbit</span>
-                      </>
-                    )}
-                  </button>
-
-                  {/* Reset view */}
-                  {activeNodeId !== (orbits[0]?.items[0]?.id || '') && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setActiveNodeId(orbits[0]?.items[0]?.id || 'institutions')
-                      }
-                      className="p-1 text-ash hover:text-ink transition-colors"
-                      title="Reset Selection"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Node Title, Badge & Description */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                <div className="md:col-span-8 space-y-2">
-                  <div className="flex items-center gap-3">
-                    <span className="flex items-center justify-center w-8 h-8 rounded-full bg-paper border border-ink/15 text-oxblood shrink-0">
-                      {activeItem.svg}
-                    </span>
-                    <h3 className="font-display text-xl sm:text-2xl text-ink leading-tight">
-                      {activeItem.label}
-                    </h3>
-                    {activeItem.badge && (
-                      <span className="px-2 py-0.5 text-[10px] meta-mono bg-oxblood/10 text-oxblood font-medium border border-oxblood/20 rounded-xs">
-                        {activeItem.badge}
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="text-xs sm:text-sm text-ash leading-relaxed max-w-xl">
-                    {activeItem.desc}
-                  </p>
-                </div>
-
-                {/* Direct Action Link if the node connects to a live route */}
-                <div className="md:col-span-4 flex md:justify-end items-center pt-2 md:pt-0">
-                  {activeItem.href ? (
-                    <Link
-                      href={activeItem.href}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-ink text-paper hover:bg-oxblood text-xs font-medium tracking-tight transition-colors cursor-pointer"
-                    >
-                      <span>{activeItem.actionLabel || 'Explore in Archive'}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </Link>
-                  ) : (
-                    <span className="text-xs meta-mono text-ash italic">
-                      Core Institutional Engine
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Direct Quick-Switcher Pills for Touch / Keyboard Users */}
-              <div className="pt-2 border-t border-ink/10">
-                <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide py-1">
-                  <span className="text-[11px] meta-mono text-ash/80 shrink-0">
-                    Orbit Index:
-                  </span>
-                  {allItems.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleNodeClick(item)}
-                      className={cn(
-                        'text-[11px] meta-mono px-2.5 py-1 border transition-colors whitespace-nowrap cursor-pointer',
-                        item.id === activeItem.id
-                          ? 'bg-oxblood text-paper border-oxblood'
-                          : 'bg-paper text-ash border-ink/15 hover:border-ink hover:text-ink'
-                      )}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        </div>
       </div>
     );
   }

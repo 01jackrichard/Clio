@@ -55,40 +55,42 @@ body {
 }
 
 /* Typography Utility Classes matching reference */
-.font-display {
-  font-family: var(--font-fraunces), 'Fraunces', ui-serif, Georgia, serif;
-  font-optical-sizing: auto;
-}
+@layer components {
+  .font-display {
+    font-family: var(--font-fraunces), 'Fraunces', ui-serif, Georgia, serif;
+    font-optical-sizing: auto;
+  }
 
-.font-sans {
-  font-family: var(--font-inter-tight), 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
-}
+  .font-sans {
+    font-family: var(--font-inter-tight), 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+  }
 
-.font-mono {
-  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-}
+  .font-mono {
+    font-family: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
 
-.display-italic {
-  font-family: var(--font-fraunces), 'Fraunces', ui-serif, Georgia, serif;
-  font-style: italic;
-  font-weight: 300;
-}
+  .display-italic {
+    font-family: var(--font-fraunces), 'Fraunces', ui-serif, Georgia, serif;
+    font-style: italic;
+    font-weight: 300;
+  }
 
-.meta-mono {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ash);
-}
+  .meta-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ash);
+  }
 
-.label-eyebrow {
-  font-family: 'Inter Tight', sans-serif;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink);
+  .label-eyebrow {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
 }
 
 .container-editorial {

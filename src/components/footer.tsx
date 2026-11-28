@@ -129,6 +129,18 @@ export function Footer() {
           </div>
         </div>
       </div>
+
+      {/* Creator Attribution */}
+      <div className="border-t border-paper/10">
+        <div className="container-editorial py-5 flex items-center justify-center">
+          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-paper/70">
+            MADE BY{' '}
+            <span className="text-paper underline underline-offset-4 decoration-1">
+              JACK RICHARD
+            </span>
+          </p>
+        </div>
+      </div>
     </footer>
   );
 }
