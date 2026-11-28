@@ -78,7 +78,7 @@ export function CatalogueWelcome({
         waveWidth={5.0}
         waveMaxHeight={0.68}
         waveJitter={0.015}
-        gridSize={52}
+        gridSize={36}
         vignette={false}
         autoAnimate={true}
       >

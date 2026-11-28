@@ -6,8 +6,6 @@ import { ScrollDissolveReveal } from '@/components/ui/scroll-dissolve-reveal';
 import { SolarSystem } from '@/components/ui/solar-system';
 import { config } from '@/lib/config';
 
-export const dynamic = 'force-dynamic';
-
 export default function HomePage() {
   return (
     <div className="flex flex-col bg-paper text-ink">

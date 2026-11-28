@@ -515,8 +515,7 @@ export function WaveGridBackground({
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
       renderer.toneMapping = THREE.LinearToneMapping;
       renderer.toneMappingExposure = 1.0;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.shadowMap.enabled = false;
       renderer.setClearColor(colorBase, 1);
       renderer.setSize(size.width, size.height);
       renderer.setPixelRatio(size.pixelRatio);
@@ -556,36 +555,58 @@ export function WaveGridBackground({
     resizeObserver.observe(container);
     window.addEventListener("resize", applySize);
 
-    // ── Animation loop ─────────────────────────────────────────────────────
+    // ── Animation loop (pauses automatically when scrolled out of view) ────
     const clock = new THREE.Clock();
+    let isVisible = true;
+    const renderFrame = () => {
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const p = propsRef.current;
+
+      // Reflect live prop changes into the shader uniforms.
+      trailUniforms.uWaveSpeed.value = p.waveSpeed;
+      trailUniforms.uWaveFreq.value = p.waveFrequency;
+      trailUniforms.uWaveWidth.value = p.waveWidth;
+      trailUniforms.uAmplitude.value = p.waveAmplitude;
+      trailUniforms.uJitter.value = p.waveJitter;
+      trailUniforms.uMaxHeight.value = p.waveMaxHeight;
+      colorUniforms.uColorBase.value.set(p.colorBase);
+      colorUniforms.uColorHighlight.value.set(p.colorHighlight);
+      colorUniforms.uColorShadow.value.set(p.colorShadow);
+      colorUniforms.uColorAccent.value.set(p.colorHigh);
+      scene.background = new THREE.Color(p.colorBase);
+
+      updateTrail(delta);
+      lerpedMouse.x += (mouse.x - lerpedMouse.x) * 0.04;
+      lerpedMouse.y += (mouse.y - lerpedMouse.y) * 0.04;
+      positionCamera(lerpedMouse.x, lerpedMouse.y);
+      if (composer) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
+    };
+
+    let intersectionObserver: IntersectionObserver | null = null;
     if (!isReducedMotion) {
-      renderer.setAnimationLoop(() => {
-        const delta = clock.getDelta();
-        const p = propsRef.current;
-
-        // Reflect live prop changes into the shader uniforms.
-        trailUniforms.uWaveSpeed.value = p.waveSpeed;
-        trailUniforms.uWaveFreq.value = p.waveFrequency;
-        trailUniforms.uWaveWidth.value = p.waveWidth;
-        trailUniforms.uAmplitude.value = p.waveAmplitude;
-        trailUniforms.uJitter.value = p.waveJitter;
-        trailUniforms.uMaxHeight.value = p.waveMaxHeight;
-        colorUniforms.uColorBase.value.set(p.colorBase);
-        colorUniforms.uColorHighlight.value.set(p.colorHighlight);
-        colorUniforms.uColorShadow.value.set(p.colorShadow);
-        colorUniforms.uColorAccent.value.set(p.colorHigh);
-        scene.background = new THREE.Color(p.colorBase);
-
-        updateTrail(delta);
-        lerpedMouse.x += (mouse.x - lerpedMouse.x) * 0.04;
-        lerpedMouse.y += (mouse.y - lerpedMouse.y) * 0.04;
-        positionCamera(lerpedMouse.x, lerpedMouse.y);
-        if (composer) {
-          composer.render();
-        } else {
-          renderer.render(scene, camera);
-        }
-      });
+      renderer.setAnimationLoop(renderFrame);
+      if (typeof IntersectionObserver !== "undefined") {
+        intersectionObserver = new IntersectionObserver(
+          (entries) => {
+            const visible = entries[0]?.isIntersecting ?? true;
+            if (visible !== isVisible) {
+              isVisible = visible;
+              if (visible) {
+                clock.getDelta();
+                renderer.setAnimationLoop(renderFrame);
+              } else {
+                renderer.setAnimationLoop(null);
+              }
+            }
+          },
+          { threshold: 0 }
+        );
+        intersectionObserver.observe(container);
+      }
     } else {
       // Render single static frame for reduced motion preference
       if (composer) {
@@ -597,6 +618,7 @@ export function WaveGridBackground({
 
     // ── Cleanup ──────────────────────────────────────────────────────────────
     return () => {
+      intersectionObserver?.disconnect();
       if (renderer) {
         renderer.setAnimationLoop(null);
         renderer.dispose();

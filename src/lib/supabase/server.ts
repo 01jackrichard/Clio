@@ -1,5 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 import { config } from '@/lib/config';
 import type { User } from '@supabase/supabase-js';
@@ -41,6 +41,25 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
   }
 
   try {
+    // Fast-path: reuse verified user forwarded by middleware without repeating a remote getUser() round-trip
+    const headerStore = await headers();
+    const verifiedUserId = headerStore.get('x-clio-user-id');
+    if (verifiedUserId) {
+      return {
+        id: verifiedUserId,
+        email: headerStore.get('x-clio-user-email') || undefined,
+      } as User;
+    }
+
+    // Fast-path: if no Supabase auth cookies exist, skip remote auth round-trip entirely
+    const cookieStore = await cookies();
+    const hasAuthCookies = cookieStore.getAll().some(
+      (c) => c.name.startsWith('sb-') || c.name.includes('auth-token') || c.name.includes('supabase')
+    );
+    if (!hasAuthCookies) {
+      return null;
+    }
+
     const supabase = await createClient();
     const {
       data: { user },

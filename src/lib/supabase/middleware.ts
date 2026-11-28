@@ -113,14 +113,21 @@ export async function updateSession(request: NextRequest) {
   // Forward verified auth headers to downstream Server Components so they don't repeat getUser()
   if (user) {
     const requestHeaders = new Headers(request.headers);
+    requestHeaders.delete('x-clio-user-id');
+    requestHeaders.delete('x-clio-user-email');
+    requestHeaders.delete('x-clio-user-role');
     requestHeaders.set('x-clio-user-id', user.id);
     if (user.email) requestHeaders.set('x-clio-user-email', user.email);
     if (adminProfile?.role) requestHeaders.set('x-clio-user-role', adminProfile.role);
 
+    const existingCookies = supabaseResponse.cookies.getAll();
     supabaseResponse = NextResponse.next({
       request: {
         headers: requestHeaders,
       },
+    });
+    existingCookies.forEach((cookie) => {
+      supabaseResponse.cookies.set(cookie);
     });
   }
 
